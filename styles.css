@@ -1,0 +1,965 @@
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  /* Fondo oscuro azul noche */
+  --bg-deep: #060b20;
+  /* Sobre — blanco pastel (tonos con un poco más de separación para definición) */
+  --env-white: #faf9fc;
+  --env-cream: #f5f0f7;
+  --env-shadow: #d8cee6;
+  --env-flap-bg: #fdfbff;
+  --env-wing-bg: #f2ecf5;
+  --env-v-bg: #f8f4f9;
+  --env-border: rgba(96, 165, 250, 0.12);
+  /* Azul para el sello y acentos */
+  --seal-1: #eff6ff;
+  --seal-2: #3b82f6;
+  --seal-3: #1d4ed8;
+  --seal-4: #1e3a8a;
+  --purple-glow: rgba(96, 165, 250, 0.7);
+  --purple-light: #93c5fd;
+  /* Carta */
+  --cream: #fefcf7;
+  --ink: #1a2744;
+  --ink-soft: #4a6fa5;
+  /* Texto decorativo */
+  --text-accent: #60a5fa;
+}
+
+body.day-mode {
+  --bg-deep: #87ceeb;
+  --env-border: rgba(180, 100, 200, 0.08);
+  --seal-1: #ffe4e6;
+  --seal-2: #f43f5e;
+  --seal-3: #be123c;
+  --seal-4: #4c0519;
+  --purple-glow: rgba(244, 63, 94, 0.4);
+  --purple-light: #fda4af;
+  --text-accent: #2a7a00;
+}
+
+/* ============================================================
+   BASE
+============================================================ */
+html {
+  height: 100%;
+}
+
+body {
+  background: var(--bg-deep);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-family: 'Raleway', sans-serif;
+  transition: background 1.2s ease-in-out;
+}
+
+body.day-mode {
+  background: linear-gradient(180deg, #87ceeb 0%, #b8e4f7 30%, #d4f0c0 60%, #8fd460 100%);
+}
+
+#bgCanvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Botón flotante para el tema */
+.theme-toggle {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.15);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 1000;
+  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  font-size: 20px;
+}
+
+.theme-toggle:hover {
+  transform: scale(1.12) rotate(15deg);
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+body.day-mode .theme-toggle {
+  background: rgba(255, 255, 255, 0.6);
+  border-color: rgba(180, 100, 200, 0.2);
+  box-shadow: 0 4px 30px rgba(180, 100, 200, 0.1);
+}
+
+/* Transiciones de Título y Carta (Cross-fade) */
+.title-msg {
+  transition: opacity 0.5s ease;
+}
+
+.day-title {
+  opacity: 0;
+  display: none !important;
+}
+
+body.day-mode .night-title {
+  opacity: 0;
+  display: none !important;
+}
+
+body.day-mode .day-title {
+  opacity: 1;
+  display: inline-block !important;
+}
+
+.letter-body {
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.letter-body.day-message {
+  opacity: 0;
+  transform: translateY(10px);
+  position: absolute;
+  pointer-events: none;
+  visibility: hidden;
+  top: 0;
+  left: 44px;
+  right: 44px;
+}
+
+body.day-mode .night-message {
+  opacity: 0;
+  transform: translateY(-10px);
+  position: absolute;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+body.day-mode .day-message {
+  opacity: 1;
+  transform: translateY(0);
+  position: relative;
+  visibility: visible;
+  left: 0;
+  right: 0;
+}
+
+/* ============================================================
+   NEBULOSAS
+============================================================ */
+.nebula {
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  filter: blur(110px);
+  animation: drift 22s ease-in-out infinite alternate;
+  transition: background 1.2s ease, opacity 1.2s ease;
+}
+
+.nebula-1 {
+  width: 700px;
+  height: 700px;
+  background: #1d4ed8;
+  opacity: 0.18;
+  top: -180px;
+  left: -150px;
+  animation-delay: 0s;
+}
+
+body.day-mode .nebula-1 {
+  background: #ffffff;
+  /* soft white cloud */
+  opacity: 0.35;
+  filter: blur(140px);
+}
+
+.nebula-2 {
+  width: 550px;
+  height: 550px;
+  background: #1e40af;
+  opacity: 0.12;
+  bottom: -150px;
+  right: -100px;
+  animation-delay: -8s;
+}
+
+body.day-mode .nebula-2 {
+  background: #fde68a;
+  /* sunshine gold */
+  opacity: 0.4;
+  filter: blur(130px);
+}
+
+.nebula-3 {
+  width: 380px;
+  height: 380px;
+  background: #3b82f6;
+  opacity: 0.13;
+  top: 30%;
+  left: 52%;
+  animation-delay: -15s;
+}
+
+body.day-mode .nebula-3 {
+  background: #bbf7d0;
+  /* soft meadow green */
+  opacity: 0.4;
+  filter: blur(120px);
+}
+
+@keyframes drift {
+  from {
+    transform: translate(0, 0) scale(1);
+  }
+
+  to {
+    transform: translate(50px, 30px) scale(1.12);
+  }
+}
+
+/* ============================================================
+   NUBES ANIMADAS (solo día)
+============================================================ */
+.clouds-layer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 40%;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+
+body.day-mode .clouds-layer {
+  opacity: 1;
+}
+
+.cloud {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 50px;
+}
+
+.cloud::before,
+.cloud::after {
+  content: '';
+  position: absolute;
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 50%;
+}
+
+.cloud-1 {
+  width: 130px;
+  height: 34px;
+  top: 10%;
+  left: -150px;
+  animation: cloud-float 28s linear infinite;
+}
+
+.cloud-1::before {
+  width: 65px;
+  height: 54px;
+  top: -30px;
+  left: 20px;
+}
+
+.cloud-1::after {
+  width: 44px;
+  height: 42px;
+  top: -22px;
+  left: 60px;
+}
+
+.cloud-2 {
+  width: 100px;
+  height: 26px;
+  top: 22%;
+  left: -120px;
+  animation: cloud-float 36s linear infinite 8s;
+}
+
+.cloud-2::before {
+  width: 50px;
+  height: 44px;
+  top: -24px;
+  left: 14px;
+}
+
+.cloud-2::after {
+  width: 38px;
+  height: 34px;
+  top: -18px;
+  left: 46px;
+}
+
+.cloud-3 {
+  width: 80px;
+  height: 22px;
+  top: 6%;
+  left: -100px;
+  animation: cloud-float 32s linear infinite 14s;
+}
+
+.cloud-3::before {
+  width: 40px;
+  height: 36px;
+  top: -20px;
+  left: 12px;
+}
+
+.cloud-3::after {
+  width: 30px;
+  height: 28px;
+  top: -14px;
+  left: 38px;
+}
+
+@keyframes cloud-float {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(calc(100vw + 200px));
+  }
+}
+
+/* ============================================================
+   CAMPO VERDE (solo día)
+============================================================ */
+.field-layer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 28%;
+  pointer-events: none;
+  z-index: 1;
+  background: linear-gradient(180deg, #7ec850 0%, #5aad30 50%, #3d8020 100%);
+  border-radius: 60% 60% 0 0 / 22% 22% 0 0;
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+
+body.day-mode .field-layer {
+  opacity: 1;
+}
+
+/* ============================================================
+   DÍA: AJUSTES DE TÍTULO, SOBRE Y ESCENA
+============================================================ */
+body.day-mode .title-above {
+  animation: title-glow-day 4s ease-in-out infinite alternate;
+}
+
+@keyframes title-glow-day {
+  from {
+    text-shadow: none;
+    opacity: 0.6;
+  }
+
+  to {
+    text-shadow: 0 0 20px rgba(80, 160, 40, 0.5), 0 2px 6px rgba(0, 0, 0, 0.1);
+    opacity: 1;
+  }
+}
+
+body.day-mode .hint {
+  color: #2a7a00;
+}
+
+body.day-mode .env-wrap {
+  filter:
+    drop-shadow(0 8px 24px rgba(60, 120, 40, 0.25)) drop-shadow(0 2px 8px rgba(0, 0, 0, 0.15));
+}
+
+body.day-mode .env-wrap:not(.open):hover {
+  filter:
+    drop-shadow(0 18px 48px rgba(80, 160, 40, 0.4)) drop-shadow(0 4px 16px rgba(0, 0, 0, 0.12));
+}
+
+/* ============================================================
+   ESCENA
+============================================================ */
+#scene {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+}
+
+.title-above {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 13px;
+  font-style: italic;
+  letter-spacing: 0.45em;
+  color: var(--purple-light);
+  opacity: 0.75;
+  text-transform: lowercase;
+  animation: title-glow 4s ease-in-out infinite alternate;
+  transition: opacity 0.5s, color 1.2s;
+}
+
+body.day-mode .title-above {
+  color: #1a5c00;
+}
+
+.title-above.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes title-glow {
+  from {
+    text-shadow: none;
+    opacity: 0.5;
+  }
+
+  to {
+    text-shadow: 0 0 24px rgba(96, 165, 250, 0.7);
+    opacity: 1;
+  }
+}
+
+/* ============================================================
+   SOBRE (SVG realista)
+============================================================ */
+.env-wrap {
+  position: relative;
+  width: 420px;
+  height: 280px;
+  cursor: pointer;
+  user-select: none;
+  perspective: 1400px;
+  transition: filter 0.35s ease, transform 0.35s ease;
+  filter:
+    drop-shadow(0 8px 24px rgba(30, 64, 175, 0.35)) drop-shadow(0 2px 8px rgba(0, 0, 0, 0.25));
+}
+
+.env-wrap:not(.open):hover {
+  transform: translateY(-6px) scale(1.018);
+  filter:
+    drop-shadow(0 18px 48px rgba(37, 99, 235, 0.5)) drop-shadow(0 4px 16px rgba(0, 0, 0, 0.2));
+}
+
+/* Cuerpo del sobre (capa base, estática) */
+.env-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Solapa superior, capa separada para poder rotarla en 3D */
+.env-flap-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 51.8%;
+  /* 145/280 */
+  transform-origin: top center;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: transform 0.95s cubic-bezier(0.25, 0.1, 0.25, 1);
+  z-index: 10;
+  display: block;
+}
+
+.env-wrap.open .env-flap-svg {
+  transform: rotateX(-180deg);
+}
+
+/* --- sello de cera realista --- */
+.seal {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-4deg);
+  width: 58px;
+  height: 56px;
+  /* borde irregular tipo gota de cera, no un círculo perfecto */
+  border-radius: 42% 58% 53% 47% / 45% 40% 60% 55%;
+  background:
+    radial-gradient(circle at 70% 75%, rgba(0, 0, 0, 0.18) 0%, transparent 35%),
+    radial-gradient(circle at 25% 20%, rgba(255, 255, 255, 0.22) 0%, transparent 40%),
+    radial-gradient(circle at 50% 50%,
+      #3b82f6 0%,
+      #1d4ed8 45%,
+      #1e3a8a 75%,
+      #0a1630 100%);
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: 17px;
+  letter-spacing: 0.04em;
+  color: #4c1d95;
+  /* efecto grabado/hundido en la cera */
+  text-shadow:
+    -1px -1px 1px rgba(0, 0, 0, 0.55),
+    1px 1px 1px rgba(255, 255, 255, 0.18);
+  z-index: 11;
+  /* sombra mate, sin glow neón */
+  box-shadow:
+    inset 2px 3px 5px rgba(0, 0, 0, 0.35),
+    inset -2px -3px 5px rgba(255, 255, 255, 0.12),
+    0 4px 10px rgba(0, 0, 0, 0.45);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+/* pequeña gota de cera colgando, detalle realista */
+.seal::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  bottom: -4px;
+  left: 60%;
+  border-radius: 60% 40% 55% 45% / 55% 45% 55% 45%;
+  background: radial-gradient(circle at 35% 30%, #1d4ed8 0%, #1e3a8a 70%, #0a1630 100%);
+  box-shadow: inset -1px -1px 2px rgba(0, 0, 0, 0.3);
+  z-index: -1;
+}
+
+.env-wrap.open .seal {
+  opacity: 0;
+  transform: translateX(-50%) scale(0.2);
+  pointer-events: none;
+  animation: none;
+}
+
+/* ============================================================
+   CARTA — MODAL OVERLAY (centrada en pantalla al abrirse)
+============================================================ */
+
+/* Backdrop oscuro detrás de la carta */
+.letter-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(4, 0, 20, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease 0.5s;
+}
+
+.letter-backdrop.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* --- tulipanes decorativos a los lados de la carta --- */
+.tulips-side {
+  position: fixed;
+  bottom: 0;
+  width: min(320px, 38vw);
+  height: 90vh;
+  z-index: 55;
+  pointer-events: none;
+  overflow: visible;
+  clip-path: none;
+}
+
+body.day-mode .tulips-side {
+  height: 90vh;
+  width: min(420px, 44vw);
+}
+
+.tulips-left {
+  left: 0;
+}
+
+.tulips-right {
+  right: 0;
+  transform: scaleX(-1);
+}
+
+.tulip {
+  position: absolute;
+  bottom: 0;
+  opacity: 0;
+  transform-origin: bottom center;
+  filter: drop-shadow(0 6px 10px rgba(10, 20, 60, 0.35));
+  animation:
+    tulip-grow 1s cubic-bezier(0.34, 1.56, 0.64, 1) forwards,
+    tulip-sway 4.5s ease-in-out infinite;
+}
+
+body.day-mode .tulip {
+  filter: drop-shadow(0 8px 18px rgba(60, 30, 0, 0.28)) drop-shadow(0 2px 6px rgba(255, 200, 0, 0.12));
+}
+
+.tulip svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@keyframes tulip-grow {
+  0% {
+    opacity: 0;
+    transform: translateY(35px) scale(0.35) rotate(var(--tilt, 0deg));
+  }
+
+  65% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(var(--tilt, 0deg));
+  }
+}
+
+@keyframes tulip-sway {
+
+  0%,
+  100% {
+    transform: translateY(0) scale(1) rotate(var(--tilt, 0deg));
+  }
+
+  50% {
+    transform: translateY(0) scale(1) rotate(calc(var(--tilt, 0deg) + 3deg));
+  }
+}
+
+.tulip.wilt {
+  animation: none !important;
+  transition: opacity 0.7s ease, transform 0.7s ease;
+  opacity: 0;
+  transform: translateY(25px) scale(0.6) rotate(var(--tilt, 0deg));
+}
+
+/* Contenedor de la carta centrado */
+.letter-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  padding: 20px;
+}
+
+.letter-slip {
+  width: min(400px, 90vw);
+  max-height: 90vh;
+  overflow-y: auto;
+  pointer-events: none;
+  transform: translateY(40px) scale(0.92);
+  opacity: 0;
+  transition:
+    transform 0.8s cubic-bezier(0.34, 1.35, 0.64, 1) 0.65s,
+    opacity 0.6s ease 0.65s;
+  /* Scrollbar personalizada */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(96, 165, 250, 0.4) transparent;
+}
+
+.letter-slip::-webkit-scrollbar {
+  width: 4px;
+}
+
+.letter-slip::-webkit-scrollbar-thumb {
+  background: rgba(96, 165, 250, 0.4);
+  border-radius: 4px;
+}
+
+.letter-slip.open {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ============================================================
+   CARTA propiamente
+============================================================ */
+.letter {
+  background:
+    radial-gradient(ellipse at 18% 18%, rgba(255, 255, 255, 0.95) 0%, transparent 42%),
+    radial-gradient(ellipse at 85% 82%, rgba(237, 233, 254, 0.6) 0%, transparent 38%),
+    linear-gradient(168deg, #ffffff 0%, #faf4ef 100%);
+  border-radius: 8px;
+  padding: 48px 44px 44px;
+  border: 1px solid #ddd3c6;
+  position: relative;
+  overflow: hidden;
+  font-family: 'Cormorant Garamond', serif;
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.12),
+    0 16px 48px rgba(0, 0, 0, 0.22),
+    0 48px 96px rgba(0, 0, 0, 0.18),
+    0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+/* textura de papel: líneas */
+.letter::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(transparent,
+      transparent 33px,
+      rgba(30, 64, 175, 0.05) 33px,
+      rgba(30, 64, 175, 0.05) 34px);
+  pointer-events: none;
+}
+
+/* mancha acuarela */
+.letter::before {
+  content: '';
+  position: absolute;
+  bottom: -30px;
+  right: -30px;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(96, 165, 250, 0.14), transparent 70%);
+  pointer-events: none;
+}
+
+.letter-ornament {
+  text-align: center;
+  font-size: 30px;
+  color: #3b82f6;
+  opacity: 0.75;
+  margin-bottom: 24px;
+  position: relative;
+  z-index: 1;
+  line-height: 1;
+}
+
+.letter-date {
+  font-family: 'Raleway', sans-serif;
+  font-size: 10px;
+  font-weight: 400;
+  color: #b8a6cc;
+  letter-spacing: 0.24em;
+  text-align: right;
+  margin-bottom: 24px;
+  position: relative;
+  z-index: 1;
+}
+
+.letter-dear {
+  font-family: 'Parisienne', cursive;
+  font-size: 38px;
+  color: #4c2a7a;
+  margin-bottom: 28px;
+  position: relative;
+  z-index: 1;
+  line-height: 1.2;
+}
+
+.letter-body {
+  font-size: 17.5px;
+  line-height: 2.05;
+  color: #2d1b4e;
+  position: relative;
+  z-index: 1;
+  font-weight: 400;
+}
+
+.letter-body p {
+  margin-bottom: 18px;
+}
+
+.letter-highlight {
+  display: block;
+  text-align: center;
+  font-size: 19px;
+  font-style: italic;
+  font-weight: 500;
+  color: #1d4ed8;
+  margin: 12px 0 8px;
+  position: relative;
+  z-index: 1;
+  text-shadow: 0 0 30px rgba(30, 64, 175, 0.22);
+}
+
+.letter-deco {
+  text-align: center;
+  font-size: 9px;
+  letter-spacing: 0.7em;
+  color: #60a5fa;
+  margin: 18px 0 16px;
+  position: relative;
+  z-index: 1;
+  opacity: 0.7;
+}
+
+.letter-sign {
+  font-size: 14px;
+  font-style: italic;
+  color: #5a3e7a;
+  position: relative;
+  z-index: 1;
+  line-height: 1.9;
+}
+
+.letter-name {
+  font-family: 'Parisienne', cursive;
+  font-size: 42px;
+  color: #3b82f6;
+  margin-top: 6px;
+  position: relative;
+  z-index: 1;
+  line-height: 1.2;
+}
+
+/* Botón de cerrar dentro de la carta */
+.letter-close-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(30, 64, 175, 0.12);
+  border: 1px solid rgba(30, 64, 175, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 16px;
+  color: #3b82f6;
+  transition: background 0.2s, transform 0.2s;
+  z-index: 2;
+  line-height: 1;
+}
+
+.letter-close-btn:hover {
+  background: rgba(30, 64, 175, 0.25);
+  transform: scale(1.1);
+}
+
+/* ============================================================
+   HINT
+============================================================ */
+.hint {
+  font-size: 11px;
+  letter-spacing: 0.34em;
+  color: var(--text-accent);
+  text-transform: uppercase;
+  animation: pulse-hint 2.5s ease-in-out infinite;
+  transition: opacity 0.6s, transform 0.6s;
+}
+
+.hint.gone {
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  animation: none;
+}
+
+@keyframes pulse-hint {
+
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ============================================================
+   PARTÍCULAS
+============================================================ */
+.heart-particle {
+  position: fixed;
+  pointer-events: none;
+  z-index: 100;
+  font-size: var(--sz);
+  line-height: 1;
+  animation: heart-fly 1.4s ease-out forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes heart-fly {
+  0% {
+    transform: translate(0, 0) scale(0.5) rotate(var(--rot));
+    opacity: 1;
+  }
+
+  60% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translate(var(--tx), var(--ty)) scale(0) rotate(var(--rot2));
+    opacity: 0;
+  }
+}
+
+/* ============================================================
+   RESPONSIVE
+============================================================ */
+@media (max-width: 480px) {
+  .env-wrap {
+    width: 320px;
+    height: 213px;
+  }
+
+  .seal {
+    width: 42px;
+    height: 42px;
+    font-size: 18px;
+  }
+
+  .tulips-side {
+    width: 34vw;
+    height: 90vh;
+  }
+
+  body.day-mode .tulips-side {
+    width: 44vw;
+    height: 90vh;
+  }
+
+  .letter {
+    padding: 34px 28px 30px;
+  }
+
+  .letter-dear {
+    font-size: 30px;
+  }
+
+  .letter-name {
+    font-size: 34px;
+  }
+
+  .letter-body {
+    font-size: 15.5px;
+  }
+}
